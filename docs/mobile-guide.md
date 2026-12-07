@@ -39,8 +39,8 @@ Add `?mode=` to any URL:
 
 - `?mode=phone` — the phone shell, on any screen. This is how you try it from a
   computer.
-- `?mode=desktop` — the full desktop, even on a phone. The phone bar's Desktop
-  link does this.
+- `?mode=desktop` — the full desktop, even on a phone. The launcher's long-press
+  menu has a "Switch to the desktop" item that does this.
 - `?mode=lite` — the lite page.
 - `?mode=auto` — forget any override and let detection choose again.
 

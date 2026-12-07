@@ -53,7 +53,8 @@ export function PhoneLauncher() {
     ? [
         { kind: "item", label: "Open", onSelect: () => open(menu.drive) },
         { kind: "separator" },
-        // A full reload, so the override is recorded for the tab (see PhoneBar).
+        // A full reload, so the override is recorded for the tab: the shell mode
+        // is decided once per load (lib/shellMode.ts).
         { kind: "item", label: "Switch to the desktop", onSelect: () => window.location.assign("/?mode=desktop") },
       ]
     : [];
