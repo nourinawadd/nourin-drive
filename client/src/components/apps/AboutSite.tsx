@@ -73,7 +73,7 @@ const GETTING_AROUND_PHONE = [
   "One thing at a time: Back, top left, closes it and shows whatever was open before.",
   "Music keeps playing when you leave the player. The bar along the bottom brings it back.",
   "Some drives need a mouse and a big screen. They'll say so.",
-  "Desktop, top right, switches to the full Workbench. It's cramped on a phone, but it's all there.",
+  "Hold a drive and pick Switch to the desktop for the full Workbench. It's cramped on a phone, but it's all there.",
 ];
 
 const CREDITS =

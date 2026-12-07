@@ -283,43 +283,67 @@ function Dashboard({ setTab }: { setTab: (t: TabId) => void }) {
   // links and VIEW ALL buttons grow to tap size.
   const phone = useIsPhone();
   const fullRow = phone ? panelPhone : null;
+
+  // The panel's text, shared by both layouts below: the desktop sets it beside
+  // the portrait, the phone shows it alone. First the name and account lines...
+  const head = (
+    <>
+      <div style={{ fontSize: 23, fontWeight: "bold", letterSpacing: 1 }}>{ABOUT.name.toUpperCase()}</div>
+      <div style={kv}><span style={kKey}>User ID:</span> {USER_ID}</div>
+      <div style={kv}><span style={kKey}>Member Since:</span> {MEMBER_SINCE}</div>
+      <div style={{ ...kv, display: "flex", alignItems: "center", gap: 6 }}>
+        <span style={kKey}>Status:</span> <span style={badge}>{STATUS}</span>
+      </div>
+    </>
+  );
+  // ...then the quote, details, bio and links.
+  const rest = (
+    <>
+      <div style={quoteBox}>&ldquo;{QUOTE}&rdquo;</div>
+      <div style={{ marginTop: 8 }}>
+        {IDENTITY.map((r) => (
+          <div key={r.label} style={{ ...idRow, ...(phone ? idRowPhone : null) }}>
+            <span style={{ ...idKey, ...(phone ? idKeyPhone : null) }}>{r.label}:</span>
+            <span>{r.value}</span>
+          </div>
+        ))}
+      </div>
+      <div style={bioBlock}>
+        <div style={{ ...idKey, ...(phone ? idKeyPhone : null) }}>BIO</div>
+        {ABOUT.bio.map((text, i) => (
+          <p key={i} style={{ ...bioPara, ...(phone ? bioParaPhone : null) }}>{text}</p>
+        ))}
+      </div>
+      <div style={{ ...contactRow, ...(phone ? contactRowPhone : null) }}>
+        <a href={`mailto:${ABOUT.email}`} style={link}>{ABOUT.email}</a>
+        {ABOUT.links.map((l) => (
+          <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" style={link}>{l.label} ↗</a>
+        ))}
+      </div>
+    </>
+  );
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {/* row 1: user profile + stats */}
       <div style={row}>
         <Panel title="USER PROFILE" style={{ flex: 1, minWidth: 260, ...fullRow }}>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "stretch", ...(phone ? { justifyContent: "center" } : null) }}>
-            <FaceBox />
-            <div style={{ flex: 1, minWidth: 170 }}>
-              <div style={{ fontSize: 23, fontWeight: "bold", letterSpacing: 1 }}>{ABOUT.name.toUpperCase()}</div>
-              <div style={kv}><span style={kKey}>User ID:</span> {USER_ID}</div>
-              <div style={kv}><span style={kKey}>Member Since:</span> {MEMBER_SINCE}</div>
-              <div style={{ ...kv, display: "flex", alignItems: "center", gap: 6 }}>
-                <span style={kKey}>Status:</span> <span style={badge}>{STATUS}</span>
-              </div>
-              <div style={quoteBox}>&ldquo;{QUOTE}&rdquo;</div>
-              <div style={{ marginTop: 8 }}>
-                {IDENTITY.map((r) => (
-                  <div key={r.label} style={{ ...idRow, ...(phone ? idRowPhone : null) }}>
-                    <span style={{ ...idKey, ...(phone ? idKeyPhone : null) }}>{r.label}:</span>
-                    <span>{r.value}</span>
-                  </div>
-                ))}
-              </div>
-              <div style={bioBlock}>
-                <div style={{ ...idKey, ...(phone ? idKeyPhone : null) }}>BIO</div>
-                {ABOUT.bio.map((text, i) => (
-                  <p key={i} style={{ ...bioPara, ...(phone ? bioParaPhone : null) }}>{text}</p>
-                ))}
-              </div>
-              <div style={{ ...contactRow, ...(phone ? contactRowPhone : null) }}>
-                <a href={`mailto:${ABOUT.email}`} style={link}>{ABOUT.email}</a>
-                {ABOUT.links.map((l) => (
-                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" style={link}>{l.label} ↗</a>
-                ))}
+          {phone ? (
+            // No portrait on a phone: it wrapped onto its own row and filled most
+            // of the first screen before a word of text. It's a desktop feature.
+            <div>
+              {head}
+              {rest}
+            </div>
+          ) : (
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "stretch" }}>
+              <FaceBox />
+              <div style={{ flex: 1, minWidth: 170 }}>
+                {head}
+                {rest}
               </div>
             </div>
-          </div>
+          )}
         </Panel>
 
         <Panel title="STATS" style={{ width: 172, flexShrink: 0, ...(phone ? { width: "100%" } : null) }}>
