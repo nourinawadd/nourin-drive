@@ -63,14 +63,42 @@ export function Guestbook() {
   const entries = entriesQ.data ?? [];
   const total = statsQ.data?.signatures ?? entries.length;
 
+  // Shared by both layouts so the phone branch can't drift from the desktop
+  // one in behaviour; `extra` is the phone's size overrides.
+  const signButton = (extra?: React.CSSProperties) => (
+    <button type="submit" disabled={mutation.isPending} style={{ ...signBtn, ...extra }}>
+      {mutation.isPending ? "signing…" : "✎ Sign"}
+    </button>
+  );
+  const emojiChips = (extra?: React.CSSProperties) =>
+    EMOJIS.map((e) => (
+      <button
+        key={e}
+        type="button"
+        onClick={() => setEmoji(emoji === e ? "" : e)}
+        aria-pressed={emoji === e}
+        style={{
+          ...emojiChip,
+          ...extra,
+          background: emoji === e ? "var(--wb-orange)" : "var(--wb-white)",
+        }}
+      >
+        {e}
+      </button>
+    ));
+
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100%", gap: 8 }}>
-      <div className="wb-marquee" aria-hidden>
-        <div className="wb-marquee-track">
-          <span>{MARQUEE}</span>
-          <span>{MARQUEE}</span>
+      {/* Desktop only: on a phone the shell's bar already scrolls a banner
+          above this window, and two moving strips stacked cost a row each. */}
+      {!phone && (
+        <div className="wb-marquee" aria-hidden>
+          <div className="wb-marquee-track">
+            <span>{MARQUEE}</span>
+            <span>{MARQUEE}</span>
+          </div>
         </div>
-      </div>
+      )}
 
       <div style={{ ...counterLine, ...(phone ? counterLinePhone : null) }}>
         <span>
@@ -84,46 +112,64 @@ export function Guestbook() {
       </div>
 
       <form onSubmit={submit} style={form}>
-        <div style={{ ...row, ...(phone ? rowPhone : null) }}>
-          <input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="your name"
-            maxLength={40}
-            style={{ ...input, flex: 1, ...(phone ? inputPhone : null) }}
-            aria-label="Your name"
-          />
-          <button type="submit" disabled={mutation.isPending} style={{ ...signBtn, ...(phone ? signBtnPhone : null) }}>
-            {mutation.isPending ? "signing…" : "✎ Sign"}
-          </button>
-        </div>
-        <textarea
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="leave a message"
-          maxLength={280}
-          rows={3}
-          style={{ ...input, resize: "vertical", ...(phone ? inputPhone : null) }}
-          aria-label="Your message"
-        />
-        <div style={{ ...emojiRow, ...(phone ? emojiRowPhone : null) }}>
-          <span style={emojiLabel}>pick a mark:</span>
-          {EMOJIS.map((e) => (
-            <button
-              key={e}
-              type="button"
-              onClick={() => setEmoji(emoji === e ? "" : e)}
-              aria-pressed={emoji === e}
-              style={{
-                ...emojiChip,
-                ...(phone ? emojiChipPhone : null),
-                background: emoji === e ? "var(--wb-orange)" : "var(--wb-white)",
-              }}
-            >
-              {e}
-            </button>
-          ))}
-        </div>
+        {phone ? (
+          // Phone: three rows instead of five. The name has the width to
+          // itself, the message is two lines, and the marks scroll sideways in
+          // one strip with Sign parked at its end - pick a mark, then sign.
+          <>
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="your name"
+              maxLength={40}
+              style={{ ...input, ...inputPhone }}
+              aria-label="Your name"
+            />
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="leave a message"
+              maxLength={280}
+              rows={2}
+              style={{ ...input, resize: "vertical", ...inputPhone }}
+              aria-label="Your message"
+            />
+            <div style={signRowPhone}>
+              <span style={{ ...emojiLabel, flexShrink: 0 }}>pick a mark:</span>
+              <div style={emojiStripPhone} role="group" aria-label="Pick a mark">
+                {emojiChips(emojiChipPhone)}
+              </div>
+              {signButton(signBtnPhone)}
+            </div>
+          </>
+        ) : (
+          <>
+            <div style={row}>
+              <input
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="your name"
+                maxLength={40}
+                style={{ ...input, flex: 1 }}
+                aria-label="Your name"
+              />
+              {signButton()}
+            </div>
+            <textarea
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              placeholder="leave a message"
+              maxLength={280}
+              rows={3}
+              style={{ ...input, resize: "vertical" }}
+              aria-label="Your message"
+            />
+            <div style={emojiRow}>
+              <span style={emojiLabel}>pick a mark:</span>
+              {emojiChips()}
+            </div>
+          </>
+        )}
         {mutation.isError && <div style={errMsg}>{apiErrorMessage(mutation.error)}</div>}
       </form>
 
@@ -232,9 +278,15 @@ const entryStyle: React.CSSProperties = { padding: "6px 2px" };
 
 /* ---- phone overrides: spread over the desktop objects above ----------- */
 const counterLinePhone: React.CSSProperties = { flexWrap: "wrap", gap: "2px 12px", fontSize: 15 };
-const rowPhone: React.CSSProperties = { flexDirection: "column" };
 const inputPhone: React.CSSProperties = { minHeight: 44, padding: "8px 10px" };
-const signBtnPhone: React.CSSProperties = { minHeight: 44, width: "100%", fontSize: 16 };
-const emojiRowPhone: React.CSSProperties = { gap: 6 };
-const emojiChipPhone: React.CSSProperties = { minWidth: 44, minHeight: 44, fontSize: 18 };
+// Label, scrolling marks, Sign: one line that never wraps. Only the middle
+// strip gives way (min-width 0), so the label and the button stay whole.
+const signRowPhone: React.CSSProperties = { display: "flex", alignItems: "center", gap: 6 };
+const emojiStripPhone: React.CSSProperties = {
+  flex: 1, minWidth: 0,
+  display: "flex", gap: 6,
+  overflowX: "auto", overscrollBehaviorX: "contain",
+};
+const signBtnPhone: React.CSSProperties = { minHeight: 44, flexShrink: 0, padding: "4px 12px", fontSize: 16 };
+const emojiChipPhone: React.CSSProperties = { minWidth: 44, minHeight: 44, fontSize: 18, flexShrink: 0 };
 const entryHeadPhone: React.CSSProperties = { flexDirection: "column", gap: 2 };
