@@ -40,6 +40,7 @@ const ITEMS: Item[] = [
     Icon: APP_ICONS.games,
   },
   { name: "Graphic Design", line: "Posters, covers, and illustration work.", appId: "gallery", Icon: APP_ICONS.gallery },
+  { name: "Paint", line: "Doodle in big pixels with the desktop's own colours. Nothing's kept unless you save it.", appId: "paint", Icon: APP_ICONS.paint },
   { name: "Blog", line: "Whatever I've been chewing on lately.", appId: "blog", Icon: APP_ICONS.blog },
   { name: "Ereader", line: "A reading room for my poems and writing, plus books worth keeping.", appId: "ereader", Icon: APP_ICONS.ereader },
   { name: "Browser", line: "A browser, inside a browser. Bookmarks included.", appId: "browser", Icon: APP_ICONS.browser },
