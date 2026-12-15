@@ -2,7 +2,7 @@
 
 import { Rnd } from "react-rnd";
 import { useEffect, useState, type ReactNode } from "react";
-import { useWindowStore } from "@/context/windowStore";
+import { closeGuarded, useWindowStore } from "@/context/windowStore";
 import { APP_REGISTRY } from "@/data/appRegistry";
 import type { WindowInstance } from "@/types/window";
 import { WinMinGlyph, WinMaxGlyph, WinRestoreGlyph, WinCloseGlyph } from "@/components/os/icons";
@@ -29,7 +29,6 @@ function useViewport() {
 
 export function WindowFrame({ win, children }: Props) {
   const focus = useWindowStore((s) => s.focus);
-  const close = useWindowStore((s) => s.closeWin);
   const minimize = useWindowStore((s) => s.minimize);
   const toggleMaximize = useWindowStore((s) => s.toggleMaximize);
   const updateBounds = useWindowStore((s) => s.updateBounds);
@@ -135,7 +134,9 @@ export function WindowFrame({ win, children }: Props) {
               onDoubleClick={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
-                close(win.id);
+                // Through the guard, so an app with unsaved work (Paint) can
+                // ask first. With no guard registered this is plain closeWin.
+                closeGuarded(win.id);
               }}
             >
               <WinCloseGlyph />

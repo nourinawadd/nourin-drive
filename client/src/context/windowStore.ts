@@ -50,6 +50,33 @@ export function setOpenInterceptor(fn: OpenInterceptor | null): void {
   interceptor = fn;
 }
 
+/**
+ * A window's chance to stop its own close button, for apps holding something
+ * that would be lost (Paint's unsaved picture). The guard returns true when it
+ * has taken over: it shows its own "are you sure" and calls closeWin itself if
+ * the answer is yes. Like the open interceptor this is a seam, not policy: a
+ * window that never registers a guard closes exactly as it always has.
+ *
+ * Only the title bar's close button asks (closeGuarded). Close All, Alt+W and
+ * the Shell's `close` still go straight to closeWin, on purpose: those are the
+ * deliberate, sweeping ways out, and the app's beforeunload covers the tab.
+ * Kept outside the store's state because a function per window is wiring, not
+ * something anything should re-render over.
+ */
+export type CloseGuard = () => boolean;
+const closeGuards = new Map<string, CloseGuard>();
+
+export function setCloseGuard(id: string, guard: CloseGuard | null): void {
+  if (guard) closeGuards.set(id, guard);
+  else closeGuards.delete(id);
+}
+
+/** The close button's path: let the window's guard answer first, if it has one. */
+export function closeGuarded(id: string): void {
+  if (closeGuards.get(id)?.()) return;
+  useWindowStore.getState().closeWin(id);
+}
+
 let nextTabId = 1;
 const mkTabId = () => `tab-${nextTabId++}`;
 
