@@ -87,6 +87,21 @@ export const APP_REGISTRY: Record<AppId, AppDef> = {
     mobile: "native",
     singleton: true,
   },
+  paint: {
+    appId: "paint", title: "Paint",
+    // The floor fits the toolbar and the canvas at 2x; preferred opens it at
+    // 3x. Paint scales the canvas by whole numbers only, so sizes in between
+    // just show more grey around the picture.
+    minWidth: 420, minHeight: 400,
+    preferred: { width: 560, height: 500 },
+    // Drawing wants a mouse and room, and its tools are sized for a pointer.
+    // A touch version can come later; until then the phone shows the
+    // "needs a computer" card.
+    mobile: "hidden",
+    // One canvas: opening Paint again brings the picture you were on forward
+    // instead of a blank second one.
+    singleton: true,
+  },
   prefs: {
     appId: "prefs", title: "Prefs",
     minWidth: 260, minHeight: 200,

@@ -6,7 +6,7 @@
 
 import { createElement, type ReactElement } from "react";
 import type { ProjectCategory } from "@/data/projects";
-import { PixelIcon } from "@/components/os/pixelGrid";
+import { GRIDS, PixelIcon, gridRects } from "@/components/os/pixelGrid";
 
 type El = ReactElement;
 
@@ -281,6 +281,13 @@ export function IconFloppyPhoto() {
     r(28, 26, 2, 1, C.black), r(35, 26, 3, 1, C.black),
   );
   return driveSvg(shell(C.teal, ill));
+}
+
+// The first drive whose illustration is a character grid rather than rects:
+// the art lives in icon-grids.json, where lint:icons can check it, and sits on
+// the same shell as every other drive so the column still reads as one set.
+export function IconFloppyPaint() {
+  return driveSvg(shell(C.redD, g(gridRects(GRIDS.DRIVE_PAINT_ART.rows))));
 }
 
 export function IconFloppyNotepad() {
@@ -750,6 +757,12 @@ export function DockPhoto() {
     r(6, 17, 10, 1, C.gray3),
     r(6, 18, 16, 2, C.gray3),
   ]);
+}
+
+// Through dockSvg rather than PixelIcon so it sizes and sits exactly like the
+// rect-built dock tiles beside it (PixelIcon adds display: block).
+export function DockPaint() {
+  return dockSvg([g(gridRects(GRIDS.DOCK_PAINT.rows))]);
 }
 
 export function DockStickies() {

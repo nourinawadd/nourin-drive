@@ -10,6 +10,7 @@ export type AppId =
   | "games"
   | "guestbook"
   | "music"
+  | "paint"
   | "prefs"
   | "prefs-palette"
   | "prefs-pattern"

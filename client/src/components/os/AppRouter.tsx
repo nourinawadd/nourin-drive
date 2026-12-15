@@ -12,6 +12,7 @@ import { Games } from "@/components/apps/Games";
 import { Guestbook } from "@/components/apps/Guestbook";
 import { Moderation } from "@/components/apps/moderation/Moderation";
 import { Music } from "@/components/apps/music/Music";
+import { Paint } from "@/components/apps/paint/Paint";
 import { PaletteEditor } from "@/components/apps/prefs/PaletteEditor";
 import { PatternEditor } from "@/components/apps/prefs/PatternEditor";
 import { PetEditor } from "@/components/apps/prefs/PetEditor";
@@ -38,6 +39,7 @@ export function AppRouter({ win }: { win: WindowInstance }) {
     case "guestbook":   return <Guestbook />;
     case "moderation":  return <Moderation />;
     case "music":       return <Music winId={win.id} payload={win.payload} />;
+    case "paint":       return <Paint winId={win.id} />;
     case "prefs":       return <PrefsDrawer />;
     case "prefs-palette": return <PaletteEditor />;
     case "prefs-pattern": return <PatternEditor />;

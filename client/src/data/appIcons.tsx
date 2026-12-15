@@ -8,6 +8,7 @@ import {
   DockJoystick,
   DockMusic,
   DockNote,
+  DockPaint,
   DockPhoto,
   DockQuill,
   DockTerminal,
@@ -26,6 +27,7 @@ export const APP_ICONS: Record<AppId, ComponentType> = {
   games: DockJoystick,
   guestbook: DockNote,
   music: DockMusic,
+  paint: DockPaint,
   // TODO(art): Prefs has no icons of its own yet - these three are borrowed.
   prefs: DockDrawerMag,
   "prefs-palette": DockPhoto,
